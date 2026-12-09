@@ -10,20 +10,26 @@ The repository itself is never written to; only $MAKEFUN_OUTPUT_DIR is.
 import os
 from pathlib import Path
 
-LINE = (
-    "Sorry I'm late \u2014 I followed my GPS to the wrong office and sat "
-    "through someone else's standup before I noticed."
+LINE = " ".join(
+    (
+        "Sorry I'm late \u2014 I followed my GPS to the wrong office and sat "
+        "through someone else's standup before I noticed."
+    ).split()
 )
 OUT_DIR = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
 
 
 def main():
-    if len(LINE) >= 140:
+    # Normalize: single spaces only, no leading/trailing whitespace.
+    line = " ".join(LINE.split())
+    if len(line) >= 140:
         raise SystemExit("entry line must be under 140 characters")
-    if LINE.count(".") != 1 or "\n" in LINE:
+    if line.count(".") != 1 or "\n" in line or "\r" in line:
         raise SystemExit("entry must be exactly one sentence on one line")
+    if not line.endswith(".") or "  " in line:
+        raise SystemExit("entry must end with a period and have no double spaces")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    (OUT_DIR / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
+    (OUT_DIR / "entry.txt").write_text(line + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
